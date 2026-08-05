@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AR Gym - Transform Your Body</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black: #0a0a0a;
+  --grey: #1a1a1a;
+  --light-grey: #2a2a2a;
+  --white: #ffffff;
+  --accent: #e0e0e0;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family: 'Montserrat', sans-serif;
+  background: var(--black);
+  color: var(--white);
+  overflow-x: hidden;
+}
+
+/* LOADING SCREEN */
+.loader{
+  position: fixed; top:0; left:0; width:100%; height:100%;
+  background: var(--black); z-index:9999; display:flex;
+  align-items:center; justify-content:center; flex-direction:column;
+  transition: opacity 0.8s ease;
+}
+.loader.hidden{opacity:0; pointer-events:none;}
+.loader-logo{
+  font-family: 'Orbitron', sans-serif; font-size:48px; color:var(--white);
+  animation: pulse 1.5s infinite;
+}
+.loader-bar{
+  width:200px; height:3px; background:var(--grey); margin-top:20px; overflow:hidden;
+}
+.loader-bar span{
+  display:block; height:100%; width:0; background:var(--white);
+  animation: load 2s forwards;
+}
+@keyframes load{to{width:100%}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+
+/* NAVBAR */
+nav{
+  position:fixed; top:0; width:100%; padding:20px 5%;
+  background:rgba(10,10,10,0.8); backdrop-filter:blur(10px);
+  display:flex; justify-content:space-between; align-items:center;
+  z-index:1000; transition:0.3s;
+}
+nav .logo{font-family:'Orbitron'; font-size:24px; letter-spacing:2px;}
+nav .logo span{color:var(--accent);}
+nav a{color:var(--white); text-decoration:none; margin:0 15px; font-weight:600; transition:0.3s;}
+nav a:hover{color:var(--accent); transform:translateY(-2px);}
+
+/* HERO */
+.hero{
+  height:100vh; display:flex; align-items:center; justify-content:center;
+  background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), 
+  url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1920') center/cover;
+  text-align:center; padding:0 5%;
+}
+.hero h1{
+  font-size:clamp(40px, 8vw, 80px); font-weight:900;
+  animation: fadeUp 1s ease; transform-style: preserve-3d;
+}
+.hero p{font-size:20px; margin:20px 0; color:var(--accent); animation: fadeUp 1.2s ease;}
+.btn{
+  padding:15px 40px; background:var(--white); color:var(--black);
+  border:none; border-radius:50px; font-weight:700; cursor:pointer;
+  transition:0.3s; display:inline-block; text-decoration:none;
+  box-shadow:0 0 20px rgba(255,255,255,0.2);
+}
+.btn:hover{transform:translateY(-5px) scale(1.05); box-shadow:0 0 40px rgba(255,255,255,0.4);}
+
+/* SECTIONS */
+section{padding:100px 5%;}
+.section-title{text-align:center; font-size:40px; margin-bottom:60px; font-weight:700;}
+
+/* PLANS */
+.plans-grid{
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:30px;
+}
+.plan-card{
+  background:var(--grey); padding:40px 30px; border-radius:20px;
+  text-align:center; transition:0.4s; border:1px solid var(--light-grey);
+  transform: perspective(1000px) rotateX(0);
+}
+.plan-card:hover{
+  transform: perspective(1000px) rotateX(5deg) translateY(-10px);
+  box-shadow:0 20px 40px rgba(255,255,255,0.1); border-color:var(--white);
+}
+.plan-card h3{font-size:24px; margin-bottom:10px;}
+.plan-card .price{font-size:36px; font-weight:900; margin:20px 0;}
+
+/* PAYMENT */
+.payment{
+  background:var(--grey); border-radius:20px; padding:50px; max-width:600px; margin:0 auto;
+}
+.payment-option{
+  background:var(--light-grey); padding:15px; border-radius:10px; margin:15px 0;
+  display:flex; align-items:center; cursor:pointer; transition:0.3s;
+}
+.payment-option:hover{background:#333; transform:translateX(10px);}
+.payment-option input{margin-right:15px;}
+
+/* CONTACT */
+.contact{
+  text-align:center;
+}
+.whatsapp-btn{
+  background:#25D366; color:white; padding:15px 40px; border-radius:50px;
+  text-decoration:none; font-weight:700; display:inline-flex; align-items:center; gap:10px;
+  transition:0.3s;
+}
+.whatsapp-btn:hover{transform:scale(1.05); box-shadow:0 0 30px rgba(37,211,102,0.5);}
+
+/* FOOTER */
+footer{text-align:center; padding:40px; background:var(--grey); color:var(--accent);}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0; transform:translateY(30px)}to{opacity:1; transform:translateY(0)}}
+.fade-in{opacity:0; transform:translateY(30px); transition:1s;}
+.fade-in.show{opacity:1; transform:translateY(0);}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  nav a{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div class="loader" id="loader">
+  <div class="loader-logo">AR <span>GYM</span></div>
+  <div class="loader-bar"><span></span></div>
+</div>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="logo">AR<span>GYM</span></div>
+  <div>
+    <a href="#home">Home</a>
+    <a href="#plans">Membership</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div>
+    <h1>BUILD YOUR BEST BODY</h1>
+    <p>Premium Training. Premium Results. AR Gym</p>
+    <a href="#plans" class="btn">Join Now</a>
+  </div>
+</section>
+
+<!-- Dashboard -->
+<section id="dashboard" style="display:none;">
+  <h2 class="section-title">My Membership</h2>
+  <div class="card" style="max-width:500px; margin:0 auto; background:#1a1a1a; padding:30px; border-radius:20px; text-align:center;">
+    <h3 id="userPlan">No Active Plan</h3>
+    <p id="userExpiry">Buy a plan to get started</p>
+    <p id="daysLeft" style="font-size:24px; font-weight:700; color:#25D366;"></p>
+    <a href="#plans" class="btn" id="renewBtn" style="display:none;">Renew / Upgrade</a>
+  </div>
+  <button class="btn" style="background:#ff3b30; margin-top:20px;" onclick="logout()">Logout</button>
+</section>
+
+<!-- MEMBERSHIP PLANS -->
+<section id="plans">
+  <h2 class="section-title fade-in">Membership Plans</h2>
+  <div class="plans-grid">
+    <div class="plan-card fade-in">
+      <h3>1 Month</h3>
+      <div class="price">₹1,000</div>
+      <p>Perfect to get started</p>
+      <a href="payment.html?plan=1 Month&price=1000" class="btn" style="margin-top:20px;">Choose</a>
+    </div>
+    <div class="plan-card fade-in">
+      <h3>3 Months</h3>
+      <div class="price">₹2,400</div>
+      <p>Save ₹600</p>
+      <a href="payment.html?plan=3 Month&price=2400" class="btn" style="margin-top:20px;">Choose</a>
+    </div>
+    <div class="plan-card fade-in">
+      <h3>6 Months</h3>
+      <div class="price">₹4,500</div>
+      <p>Save ₹1,500</p>
+      <a href="payment.html?plan=6 Month&price=4500" class="btn" style="margin-top:20px;">Choose</a>
+    </div>
+    <div class="plan-card fade-in">
+      <h3>1 Year</h3>
+      <div class="price">₹9,000</div>
+      <p>Save ₹3,000</p>
+      <a href="payment.html?plan=1 Year&price=9000" class="btn" style="margin-top:20px;">Choose</a>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact">
+  <h2 class="section-title fade-in">Get In Touch</h2>
+  <p style="margin-bottom:20px; font-size:18px;">Call or WhatsApp us: <strong>+91XXXXXXXXXX</strong></p>
+  <a href="https://wa.me/91XXXXXXXXXX" target="_blank" class="whatsapp-btn">
+    <svg width="24" height="24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 4.315 1.731 6.086l.586.92-.588 2.151 2.182-.57.918.55z"/></svg>
+    Chat on WhatsApp
+  </a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  © 2026 AR Gym. All Rights Reserved. | Contact: +91XXXXXXXXXX
+</footer>
+
+<script>
+// LOADER
+window.addEventListener('load', ()=>{
+  setTimeout(()=>{
+    document.getElementById('loader').classList.add('hidden');
+  }, 2000);
+});
+
+// SCROLL ANIMATION
+const faders = document.querySelectorAll('.fade-in');
+const appearOptions = {threshold: 0.2};
+const appearOnScroll = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add('show');
+    }
+  })
+}, appearOptions);
+faders.forEach(fader=>appearOnScroll.observe(fader));
+
+// SMOOTH SCROLL
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click', function(e){
+    e.preventDefault();
+    document.querySelector(this.getAttribute('href')).scrollIntoView({behavior:'smooth'});
+  })
+})
+</script>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+auth.onAuthStateChanged(user => {
+  if(user){
+    // User is logged in - Show dashboard, hide login button
+    document.getElementById('dashboard').style.display = 'block';
+    
+    // Fetch membership from Firestore
+    db.collection("users").doc(user.uid).get().then(doc=>{
+      if(doc.exists && doc.data().membership){
+        const data = doc.data().membership;
+        const expiryDate = new Date(data.expiry);
+        const today = new Date();
+        const daysLeft = Math.ceil((expiryDate - today) / (1000*60*60*24));
+        
+        document.getElementById('userPlan').innerText = data.plan + " Membership";
+        document.getElementById('userExpiry').innerText = "Expires on: " + expiryDate.toLocaleDateString('en-IN');
+        document.getElementById('daysLeft').innerText = daysLeft + " Days Remaining";
+        document.getElementById('renewBtn').style.display = 'block';
+      }
+    })
+  } else {
+    // Not logged in - redirect to login
+    window.location.href = "login.html";
+  }
+})
+
+function logout(){ auth.signOut(); }
+</script>
+
+</body>
+</html>

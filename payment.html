@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AR Gym - Checkout</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --black: #0a0a0a; --grey: #1a1a1a; --light-grey: #2a2a2a; --white: #ffffff; --accent: #e0e0e0; --green:#25D366;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family: 'Montserrat', sans-serif; background: var(--black); color: var(--white); padding: 40px 5%;}
+nav{padding:20px 0; margin-bottom:30px; display:flex; justify-content:space-between; align-items:center;}
+nav .logo{font-family:'Orbitron'; font-size:24px; letter-spacing:2px;}
+nav .logo span{color:var(--accent);}
+nav a{color:var(--white); text-decoration:none; font-weight:600;}
+
+.container{max-width:1000px; margin:0 auto; display:grid; grid-template-columns: 1.2fr 0.8fr; gap:30px;}
+@media(max-width:900px){.container{grid-template-columns:1fr;}}
+
+.card{
+  background:var(--grey); border-radius:20px; padding:35px; 
+  box-shadow:0 20px 50px rgba(0,0,0,0.5);
+}
+.card h2{font-size:24px; margin-bottom:25px; border-bottom:1px solid var(--light-grey); padding-bottom:15px;}
+
+.plan-summary{background:var(--light-grey); padding:20px; border-radius:15px; margin-bottom:20px;}
+.plan-summary h3{font-size:20px;}
+.plan-summary .price{font-size:32px; font-weight:900; margin-top:10px;}
+.discount{color:var(--green); font-weight:600; margin-top:5px;}
+
+.form-group{margin-bottom:20px;}
+.form-group label{display:block; font-size:14px; margin-bottom:8px; color:var(--accent);}
+.form-group input, .form-group textarea{
+  width:100%; padding:14px; background:var(--light-grey); border:1px solid #333;
+  border-radius:10px; color:var(--white); font-size:16px; font-family:'Montserrat';
+}
+
+.coupon-box{display:flex; gap:10px; margin-bottom:20px;}
+.coupon-box input{flex:1;}
+.coupon-box button{padding:14px 20px; background:var(--white); color:var(--black); border:none; border-radius:10px; font-weight:700; cursor:pointer;}
+
+.payment-option{
+  background:var(--light-grey); padding:16px; border-radius:10px; margin:12px 0;
+  display:flex; align-items:center; cursor:pointer; border:2px solid transparent;
+}
+.payment-option:hover{border-color:var(--white);}
+
+.btn{
+  padding:16px 40px; background:var(--white); color:var(--black);
+  border:none; border-radius:50px; font-weight:700; cursor:pointer; width:100%; margin-top:10px;
+  font-size:16px; transition:0.3s;
+}
+.btn:hover{transform:translateY(-3px); box-shadow:0 0 30px rgba(255,255,255,0.3);}
+.btn-secondary{background:var(--light-grey); color:var(--white);}
+.btn-green{background:var(--green); color:var(--white);}
+.step{display:none;}
+.step.active{display:block;}
+
+/* SUCCESS PAGE */
+.success-icon{font-size:80px; text-align:center; margin-bottom:20px;}
+.success-card{text-align:center;}
+.order-id{
+  background:var(--light-grey); padding:15px; border-radius:10px; 
+  font-family:'Orbitron'; font-size:18px; letter-spacing:1px; margin:20px 0;
+  border:1px dashed var(--white);
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">AR<span>GYM</span></div>
+  <a href="index.html">← Back to Plans</a>
+</nav>
+
+<div class="container">
+  
+  <!-- LEFT: STEPS -->
+  <div class="card">
+    <!-- STEP 1: CONFIRM ORDER -->
+    <div class="step active" id="step1">
+      <h2>1. Confirm Your Details</h2>
+      <div class="form-group">
+        <label>Full Name *</label>
+        <input type="text" id="name" placeholder="Enter your name" required>
+      </div>
+      <div class="form-group">
+        <label>Email Address *</label>
+        <input type="email" id="email" placeholder="Enter your email" required>
+      </div>
+      <div class="form-group">
+        <label>Phone Number *</label>
+        <input type="tel" id="phone" placeholder="+91 XXXXXXXXXX" required>
+      </div>
+      <div class="form-group">
+        <label>Address</label>
+        <textarea id="address" rows="3" placeholder="Enter your address"></textarea>
+      </div>
+      <button class="btn" onclick="goToStep2()">Continue to Payment →</button>
+    </div>
+
+    <!-- STEP 2: PAYMENT -->
+    <div class="step" id="step2">
+      <h2>2. Payment</h2>
+      
+      <div class="coupon-box">
+        <input type="text" id="coupon" placeholder="Enter Coupon Code e.g. ARFIT20">
+        <button onclick="applyCoupon()">Apply</button>
+      </div>
+      <p id="couponMsg" style="font-size:13px; margin-top:-10px; margin-bottom:15px;"></p>
+
+      <div class="payment-option">
+        <input type="radio" name="pay" id="netbank" checked>
+        <label for="netbank">🏦 Net Banking</label>
+      </div>
+      <div class="payment-option">
+        <input type="radio" name="pay" id="card">
+        <label for="card">💳 Credit / Debit Card</label>
+      </div>
+      <div class="payment-option">
+        <input type="radio" name="pay" id="upi">
+        <label for="upi">📱 UPI</label>
+      </div>
+      <button class="btn" onclick="goToStep3()">Pay Now</button>
+      <button class="btn btn-secondary" onclick="goToStep1()">← Back</button>
+      <p style="text-align:center; font-size:12px; margin-top:15px; color:var(--accent);">*Demo Mode - No real payments processed</p>
+    </div>
+
+    <!-- STEP 3: SUCCESS -->
+    <div class="step" id="step3">
+      <div class="success-card">
+        <div class="success-icon">✅</div>
+        <h2>Order Confirmed!</h2>
+        <p style="color:var(--accent);">Thank you <span id="successName"></span> for joining AR Gym!</p>
+        
+        <div class="order-id">
+          Order ID: <span id="orderId"></span>
+        </div>
+
+        <p>We've sent the details to <span id="successEmail"></span></p>
+        <p style="margin:20px 0;">Our team will contact you on <span id="successPhone"></span> within 24 hours.</p>
+        
+        <button class="btn btn-green" onclick="downloadReceipt()">📄 Download Receipt PDF</button>
+        <a href="index.html" class="btn btn-secondary">Back to Home</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: ORDER SUMMARY -->
+  <div class="card">
+    <h2>Order Summary</h2>
+    <div class="plan-summary">
+      <h3 id="planName">Loading Plan...</h3>
+      <div class="price" id="planPrice">₹0</div>
+      <div class="discount" id="discountText" style="display:none;"></div>
+    </div>
+    <p style="color:var(--accent); font-size:14px;">Try coupon: <b>ARFIT20</b> for 20% OFF</p>
+  </div>
+
+</div>
+
+<script>
+const { jsPDF } = window.jspdf;
+let originalPrice = 0;
+let finalPrice = 0;
+let couponApplied = false;
+let currentOrderId = "";
+
+// Read plan from URL
+const params = new URLSearchParams(window.location.search);
+const plan = params.get('plan');
+originalPrice = parseInt(params.get('price'));
+finalPrice = originalPrice;
+
+if(plan && originalPrice){
+  document.getElementById('planName').innerText = plan + " Membership";
+  updatePriceDisplay();
+}
+
+function updatePriceDisplay(){
+  document.getElementById('planPrice').innerText = "₹" + finalPrice.toLocaleString('en-IN');
+}
+
+// Generate Random Order ID
+function generateOrderID(){
+  const date = new Date();
+  const y = date.getFullYear().toString().slice(-2);
+  const m = (date.getMonth()+1).toString().padStart(2,'0');
+  const d = date.getDate().toString().padStart(2,'0');
+  const rand = Math.floor(1000 + Math.random() * 9000);
+  return `ARGYM${y}${m}${d}${rand}`;
+}
+
+// Step control
+function goToStep2(){
+  const name = document.getElementById('name').value;
+  const email = document.getElementById('email').value;
+  const phone = document.getElementById('phone').value;
+  
+  if(name === "" || email === "" || phone === ""){
+    alert("Please fill Name, Email, and Phone to continue");
+    return;
+  }
+  
+  document.getElementById('step1').classList.remove('active');
+  document.getElementById('step2').classList.add('active');
+}
+
+function goToStep1(){
+  document.getElementById('step2').classList.remove('active');
+  document.getElementById('step1').classList.add('active');
+}
+
+function goToStep3(){
+  document.getElementById('step2').classList.remove('active');
+  document.getElementById('step3').classList.add('active');
+  
+  currentOrderId = generateOrderID();
+  // Fill success details
+  document.getElementById('successName').innerText = document.getElementById('name').value;
+  document.getElementById('successEmail').innerText = document.getElementById('email').value;
+  document.getElementById('successPhone').innerText = document.getElementById('phone').value;
+  document.getElementById('orderId').innerText = currentOrderId;
+
+  const user = firebase.auth().currentUser;
+  if(user){
+    let durationDays = plan.includes("1 Month") ? 30 : plan.includes("3 Months") ? 90 : plan.includes("6 Months") ? 180 : 365;
+    let expiry = new Date();
+    expiry.setDate(expiry.getDate() + durationDays);
+    
+    db.collection("users").doc(user.uid).set({
+      name: document.getElementById('name').value,
+      email: document.getElementById('email').value,
+      phone: document.getElementById('phone').value,
+      membership: {
+        plan: plan,
+        price: finalPrice,
+        start: new Date(),
+        expiry: expiry,
+        orderId: currentOrderId
+      }
+    })
+  }
+}
+
+// Download PDF Receipt
+function downloadReceipt(){
+  const doc = new jsPDF();
+  
+  const name = document.getElementById('name').value;
+  const email = document.getElementById('email').value;
+  const phone = document.getElementById('phone').value;
+  const address = document.getElementById('address').value;
+  const date = new Date().toLocaleDateString('en-IN');
+  
+  // Header
+  doc.setFontSize(22);
+  doc.setFont("helvetica", "bold");
+  doc.text("AR GYM", 105, 20, {align: "center"});
+  doc.setFontSize(10);
+  doc.setFont("helvetica", "normal");
+  doc.text("Premium Fitness Center", 105, 27, {align: "center"});
+  
+  // Order Info
+  doc.setFontSize(14);
+  doc.setFont("helvetica", "bold");
+  doc.text("PAYMENT RECEIPT", 20, 45);
+  doc.setFontSize(10);
+  doc.setFont("helvetica", "normal");
+  doc.text(`Order ID: ${currentOrderId}`, 20, 52);
+  doc.text(`Date: ${date}`, 20, 58);
+  
+  // Customer Details
+  doc.setFontSize(12);
+  doc.setFont("helvetica", "bold");
+  doc.text("Customer Details", 20, 70);
+  doc.setFontSize(10);
+  doc.setFont("helvetica", "normal");
+  doc.text(`Name: ${name}`, 20, 77);
+  doc.text(`Email: ${email}`, 20, 83);
+  doc.text(`Phone: ${phone}`, 20, 89);
+  doc.text(`Address: ${address || 'N/A'}`, 20, 95);
+  
+  // Plan Details Box
+  doc.setDrawColor(0);
+  doc.rect(20, 105, 170, 40);
+  doc.setFontSize(12);
+  doc.setFont("helvetica", "bold");
+  doc.text("Order Summary", 25, 113);
+  doc.setFontSize(10);
+  doc.setFont("helvetica", "normal");
+  doc.text(`Plan: ${plan} Membership`, 25, 122);
+  doc.text(`Amount: ${finalPrice.toLocaleString('en-IN')}`, 25, 128);
+  if(couponApplied){
+    doc.text(`Discount Applied: ARFIT20`, 25, 134);
+  }
+  
+  // Footer
+  doc.setFontSize(8);
+  doc.text("*This is a demo receipt. No actual payment was processed.", 105, 160, {align: "center"});
+  doc.text("Thank you for choosing AR Gym!", 105, 166, {align: "center"});
+  
+  doc.save(`AR-Gym-Receipt-${currentOrderId}.pdf`);
+}
+
+// Coupon Logic - Demo Only
+function applyCoupon(){
+  const code = document.getElementById('coupon').value.toUpperCase();
+  const msg = document.getElementById('couponMsg');
+  
+  if(code === "ARFIT20" && !couponApplied){
+    let discount = Math.round(originalPrice * 0.20);
+    finalPrice = originalPrice - discount;
+    updatePriceDisplay();
+    document.getElementById('discountText').innerText = `You saved ₹${discount.toLocaleString('en-IN')} with ARFIT20`;
+    document.getElementById('discountText').style.display = 'block';
+    msg.innerText = "Coupon Applied! 20% OFF";
+    msg.style.color = "var(--green)";
+    couponApplied = true;
+  } else if(couponApplied){
+    msg.innerText = "Coupon already applied";
+    msg.style.color = "orange";
+  } else {
+    msg.innerText = "Invalid Coupon Code";
+    msg.style.color = "red";
+  }
+}
+</script>
+
+</body>
+</html>

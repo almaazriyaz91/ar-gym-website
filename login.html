@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>AR Gym - Login</title>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<style>
+/* Use same black/grey/white theme from before */
+body{background:#0a0a0a; color:white; font-family:Montserrat; display:flex; justify-content:center; align-items:center; height:100vh;}
+.auth-box{background:#1a1a1a; padding:40px; border-radius:20px; width:400px; text-align:center;}
+input{width:100%; padding:14px; margin:10px 0; background:#2a2a2a; border:none; border-radius:10px; color:white;}
+.btn{width:100%; padding:15px; background:white; color:black; border:none; border-radius:50px; font-weight:700; cursor:pointer; margin-top:10px;}
+.google-btn{background:#4285F4; color:white;}
+</style>
+</head>
+<body>
+<div class="auth-box">
+  <h2>Welcome to AR Gym</h2>
+  
+  <button class="btn google-btn" onclick="googleLogin()">Continue with Google</button>
+  
+  <p style="margin:20px 0;">OR</p>
+  
+  <input type="email" id="email" placeholder="Email">
+  <input type="password" id="password" placeholder="Password">
+  <button class="btn" onclick="emailLogin()">Login / Sign Up</button>
+  
+  <input type="tel" id="phone" placeholder="+91 XXXXXXXXXX" style="margin-top:20px;">
+  <button class="btn" onclick="phoneLogin()">Login with Phone</button>
+</div>
+
+<script>
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+// 1. GOOGLE LOGIN
+function googleLogin(){
+  const provider = new firebase.auth.GoogleAuthProvider();
+  auth.signInWithPopup(provider).then(result=>{
+    window.location.href = "index.html";
+  })
+}
+
+// 2. EMAIL LOGIN / SIGNUP
+function emailLogin(){
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+  auth.signInWithEmailAndPassword(email, password)
+  .catch(()=> auth.createUserWithEmailAndPassword(email, password)) // if login fails, create account
+  .then(()=> window.location.href = "index.html")
+}
+
+// 3. PHONE LOGIN - needs reCAPTCHA
+window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('phone', {size: 'invisible'});
+function phoneLogin(){
+  const phone = document.getElementById('phone').value;
+  auth.signInWithPhoneNumber(phone, window.recaptchaVerifier)
+  .then(confirmationResult => {
+    const code = prompt("Enter OTP sent to your phone");
+    return confirmationResult.confirm(code);
+  })
+  .then(()=> window.location.href = "index.html")
+}
+
+auth.onAuthStateChanged(user => { if(user) window.location.href = "index.html" })
+</script>
+</body>
+</html>
